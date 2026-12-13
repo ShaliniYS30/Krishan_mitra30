@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KisanMitra – Smart Agriculture Assistant</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">🌾</div>
+        <div>
+          <h1 class="brand-title">KisanMitra</h1>
+          <p class="brand-subtitle" data-i18n="brandSubtitle">Smart Agriculture Assistant</p>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close menu">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="home" type="button">
+          <span class="nav-icon">🏠</span>
+          <span data-i18n="navHome">Home</span>
+        </button>
+        <button class="nav-item" data-section="crop" type="button">
+          <span class="nav-icon">🌱</span>
+          <span data-i18n="navCrop">Crop Recommendation</span>
+        </button>
+        <button class="nav-item" data-section="disease" type="button">
+          <span class="nav-icon">🍃</span>
+          <span data-i18n="navDisease">Disease Detection</span>
+        </button>
+        <button class="nav-item" data-section="chatbot" type="button">
+          <span class="nav-icon">💬</span>
+          <span data-i18n="navChatbot">AI Chatbot</span>
+        </button>
+        <button class="nav-item" data-section="market" type="button">
+          <span class="nav-icon">📈</span>
+          <span data-i18n="navMarket">Market Prices</span>
+        </button>
+        <button class="nav-item" data-section="schemes" type="button">
+          <span class="nav-icon">🏛️</span>
+          <span data-i18n="navSchemes">Government Schemes</span>
+        </button>
+        <button class="nav-item" data-section="weather" type="button">
+          <span class="nav-icon">☀️</span>
+          <span data-i18n="navWeather">Weather</span>
+        </button>
+        <button class="nav-item" data-section="profile" type="button">
+          <span class="nav-icon">👤</span>
+          <span data-i18n="navProfile">My Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sidebarUserCard" class="sidebar-user-card">
+          <span class="status-dot offline" id="authDot"></span>
+          <div class="sidebar-user-info">
+            <strong id="sidebarUserName" data-i18n="guestFarmer">Guest Farmer</strong>
+            <small id="sidebarUserSub" data-i18n="signInHint">Sign in to save history</small>
+          </div>
+        </div>
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="swagger-link">
+          ⚙️ <span data-i18n="apiDocsLink">API Docs (Swagger)</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">☰</button>
+          <div>
+            <h2 id="pageTitle" class="page-title" data-i18n="navHome">Home</h2>
+            <p id="pageSubtitle" class="page-subtitle" data-i18n="homeSubtitle">Welcome to your digital farming dashboard</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn active" data-lang="en">English</button>
+            <button type="button" class="lang-btn" data-lang="kn">ಕನ್ನಡ</button>
+          </div>
+          <button id="topAuthBtn" class="btn btn-outline btn-sm" type="button" data-i18n="loginRegisterBtn">
+            Login / Register
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Toast / Banner -->
+      <div id="globalAlert" class="alert hidden" role="alert"></div>
+
+      <main class="content-container">
+        <!-- 1. HOME SECTION -->
+        <section id="section-home" class="dashboard-section active">
+          <div class="hero-card">
+            <div class="hero-text">
+              <span class="pill-badge" data-i18n="heroBadge">Voice & Multilingual Ready</span>
+              <h3 id="heroGreeting" data-i18n="heroTitle">Empowering Farmers with Smart Decisions</h3>
+              <p data-i18n="heroDesc">
+                Check soil-based ML crop recommendations, ask questions by voice in English or Kannada,
+                explore mandi prices, and browse official government schemes—all in one place.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" type="button" data-go-section="crop" data-i18n="startCropCheck">
+                  🌱 Check Best Crop
+                </button>
+                <button class="btn btn-secondary" type="button" data-go-section="chatbot" data-i18n="askVoiceAssistant">
+                  🎤 Ask AI Assistant
+                </button>
+              </div>
+            </div>
+            <img src="/static/assets/farmer-hero.svg" alt="Green farm illustration" class="hero-illustration" />
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">🌱</div>
+              <div>
+                <div class="stat-value" id="statCropRuns">0</div>
+                <div class="stat-label" data-i18n="statCropsLabel">Crop Checks Saved</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🍃</div>
+              <div>
+                <div class="stat-value" id="statDiseaseRuns">0</div>
+                <div class="stat-label" data-i18n="statDiseaseLabel">Leaf Images Uploaded</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">📈</div>
+              <div>
+                <div class="stat-value" id="statMarketCrops">0</div>
+                <div class="stat-label" data-i18n="statMarketLabel">Sample Market Crops</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🏛️</div>
+              <div>
+                <div class="stat-value" id="statSchemes">0</div>
+                <div class="stat-label" data-i18n="statSchemesLabel">Govt Schemes Listed</div>
+              </div>
+            </div>
+          </div>
+
+          <h4 class="section-heading" data-i18n="quickServicesTitle">Quick Farmer Tools</h4>
+          <div class="quick-cards-grid">
+            <button class="quick-card" type="button" data-go-section="crop">
+              <span class="quick-icon">🌱</span>
+              <strong data-i18n="navCrop">Crop Recommendation</strong>
+              <span class="quick-desc" data-i18n="quickCropDesc">ML prediction from NPK, pH, temperature & rainfall</span>
+            </button>
+            <button class="quick-card" type="button" data-go-section="disease">
+              <span class="quick-icon">🍃</span>
+              <strong data-i18n="navDisease">Disease Detection</strong>
+              <span class="quick-desc" data-i18n="quickDiseaseDesc">Upload leaf photo & inspect model status/care tips</span>
+            </button>
+            <button class="quick-card" type="button" data-go-section="chatbot">
+              <span class="quick-icon">💬</span>
+              <strong data-i18n="navChatbot">AI Chatbot</strong>
+              <span class="quick-desc" data-i18n="quickChatDesc">Voice & text farming advice in English or Kannada</span>
+            </button>
+            <button class="quick-card" type="button" data-go-section="market">
+              <span class="quick-icon">📈</span>
+              <strong data-i18n="navMarket">Market Prices</strong>
+              <span class="quick-desc" data-i18n="quickMarketDesc">Filter mandi crop prices by crop & market</span>
+            </button>
+            <button class="quick-card" type="button" data-go-section="schemes">
+              <span class="quick-icon">🏛️</span>
+              <strong data-i18n="navSchemes">Government Schemes</strong>
+              <span class="quick-desc" data-i18n="quickSchemesDesc">PM-KISAN, PMFBY, KCC & Karnataka schemes</span>
+            </button>
+            <button class="quick-card" type="button" data-go-section="weather">
+              <span class="quick-icon">☀️</span>
+              <strong data-i18n="navWeather">Weather</strong>
+              <span class="quick-desc" data-i18n="quickWeatherDesc">Live OpenWeather forecast when API key is configured</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. CROP RECOMMENDATION SECTION -->
+        <section id="section-crop" class="dashboard-section">
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 data-i18n="cropFormTitle">Soil & Climate Input</h3>
+                  <p class="muted" data-i18n="cropFormDesc">Powered by a trained scikit-learn RandomForest ML model across 16 crops.</p>
+                </div>
+                <button id="fillSampleCropBtn" class="btn btn-outline btn-sm" type="button" data-i18n="fillSampleBtn">
+                  Fill Sample Soil
+                </button>
+              </div>
+
+              <form id="cropForm" class="form-grid">
+                <div class="form-group">
+                  <label for="cropN" data-i18n="labelN">Nitrogen (N) kg/ha</label>
+                  <input id="cropN" name="nitrogen" type="number" step="0.1" min="0" max="300" required placeholder="e.g., 80" />
+                </div>
+                <div class="form-group">
+                  <label for="cropP" data-i18n="labelP">Phosphorus (P) kg/ha</label>
+                  <input id="cropP" name="phosphorus" type="number" step="0.1" min="0" max="300" required placeholder="e.g., 45" />
+                </div>
+                <div class="form-group">
+                  <label for="cropK" data-i18n="labelK">Potassium (K) kg/ha</label>
+                  <input id="cropK" name="potassium" type="number" step="0.1" min="0" max="300" required placeholder="e.g., 40" />
+                </div>
+                <div class="form-group">
+                  <label for="cropPh" data-i18n="labelPh">Soil pH (0–14)</label>
+                  <input id="cropPh" name="ph" type="number" step="0.1" min="0" max="14" required placeholder="e.g., 6.5" />
+                </div>
+                <div class="form-group">
+                  <label for="cropTemp" data-i18n="labelTemp">Temperature (°C)</label>
+                  <input id="cropTemp" name="temperature" type="number" step="0.1" min="-10" max="60" required placeholder="e.g., 25" />
+                </div>
+                <div class="form-group">
+                  <label for="cropHumidity" data-i18n="labelHumidity">Humidity (%)</label>
+                  <input id="cropHumidity" name="humidity" type="number" step="0.1" min="0" max="100" required placeholder="e.g., 80" />
+                </div>
+                <div class="form-group">
+                  <label for="cropRainfall" data-i18n="labelRainfall">Rainfall (mm)</label>
+                  <input id="cropRainfall" name="rainfall" type="number" step="0.1" min="0" max="5000" required placeholder="e.g., 210" />
+                </div>
+                <div class="form-group">
+                  <label for="cropLocation" data-i18n="labelLocation">Location (District/Village)</label>
+                  <input id="cropLocation" name="location" type="text" minlength="2" maxlength="100" required placeholder="e.g., Mandya" />
+                </div>
+                <div class="form-actions full-width">
+                  <button type="submit" class="btn btn-primary" data-i18n="predictCropBtn">
+                    🌱 Recommend Best Crop
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 data-i18n="cropResultTitle">Recommendation Result</h3>
+                <button id="speakCropBtn" class="btn btn-outline btn-sm hidden" type="button">
+                  🔊 <span data-i18n="speakBtn">Read Aloud</span>
+                </button>
+              </div>
+              <div id="cropResultBox" class="empty-state">
+                <p data-i18n="cropResultPlaceholder">Enter soil and weather readings on the left to see the ML crop recommendation.</p>
+              </div>
+
+              <div id="cropHistoryWrap" class="history-wrap hidden">
+                <h4 data-i18n="recentSavedTitle">Your Saved History</h4>
+                <div id="cropHistoryList" class="history-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. PLANT DISEASE DETECTION SECTION -->
+        <section id="section-disease" class="dashboard-section">
+          <div class="grid-two">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 data-i18n="diseaseUploadTitle">Upload Crop or Leaf Photo</h3>
+                  <p class="muted" data-i18n="diseaseUploadDesc">
+                    Upload a clear photo of a plant leaf. Only real trained model outputs are shown—never fake guesses.
+                  </p>
+                </div>
+              </div>
+
+              <form id="diseaseForm" class="stack-form">
+                <div class="form-group">
+                  <label for="diseaseCropName" data-i18n="labelCropOptional">Crop Name (Optional)</label>
+                  <input id="diseaseCropName" name="crop_name" type="text" placeholder="e.g., Tomato, Rice, Ragi" />
+                </div>
+
+                <label for="diseaseFile" class="upload-dropzone" id="uploadDropzone">
+                  <img id="leafPreviewImg" src="/static/assets/leaf-placeholder.svg" alt="Leaf preview" class="leaf-preview" />
+                  <span id="uploadPromptText" data-i18n="chooseLeafPhoto">Click to select a JPG, PNG, or WEBP leaf photo (max 8 MB)</span>
+                  <input id="diseaseFile" name="file" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" required hidden />
+                </label>
+
+                <button type="submit" class="btn btn-primary" data-i18n="analyzeLeafBtn">
+                  🍃 Upload & Inspect Leaf
+                </button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 data-i18n="diseaseResultTitle">Inspection & Disease Analysis</h3>
+                <button id="speakDiseaseBtn" class="btn btn-outline btn-sm hidden" type="button">
+                  🔊 <span data-i18n="speakBtn">Read Aloud</span>
+                </button>
+              </div>
+              <div id="diseaseResultBox" class="empty-state">
+                <p data-i18n="diseasePlaceholder">Upload a leaf photo to display it and check model availability.</p>
+              </div>
+
+              <div id="diseaseHistoryWrap" class="history-wrap hidden">
+                <h4 data-i18n="recentUploadsTitle">Your Uploaded Leaf Records</h4>
+                <div id="diseaseHistoryList" class="history-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. AI CHATBOT SECTION -->
+        <section id="section-chatbot" class="dashboard-section">
+          <div class="card chatbot-card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="chatbotTitle">KisanMitra Voice & Text Assistant</h3>
+                <p class="muted" data-i18n="chatbotSubtitle">
+                  Ask about crop cultivation, fertilizers, irrigation, pests, soil health, or government schemes.
+                </p>
+              </div>
+              <span id="voiceSupportBadge" class="pill-badge neutral"></span>
+            </div>
+
+            <div id="chatTopics" class="chip-row">
+              <button type="button" class="chip" data-chat-prompt-en="How should I plan Kharif crop cultivation?" data-chat-prompt-kn="ಖರೀಫ್ ಬೆಳೆ ಸಾಗುವಳಿಯನ್ನು ಹೇಗೆ ಯೋಜಿಸಬೇಕು?" data-i18n="topicCultivation">Crop Cultivation</button>
+              <button type="button" class="chip" data-chat-prompt-en="What is a balanced fertilizer schedule?" data-chat-prompt-kn="ಸಮತೋಲಿತ ರಸಗೊಬ್ಬರ ವೇಳಾಪಟ್ಟಿ ಹೇಗಿರಬೇಕು?" data-i18n="topicFertilizers">Fertilizers</button>
+              <button type="button" class="chip" data-chat-prompt-en="How can I save water with drip irrigation?" data-chat-prompt-kn="ಹನಿ ನೀರಾವರಿ ಮೂಲಕ ನೀರನ್ನು ಹೇಗೆ ಉಳಿಸಬಹುದು?" data-i18n="topicIrrigation">Irrigation</button>
+              <button type="button" class="chip" data-chat-prompt-en="How to control pests naturally?" data-chat-prompt-kn="ನೈಸರ್ಗಿಕವಾಗಿ ಕೀಟಗಳನ್ನು ಹೇಗೆ ನಿಯಂತ್ರಿಸುವುದು?" data-i18n="topicPests">Pest Management</button>
+              <button type="button" class="chip" data-chat-prompt-en="How to improve soil health and pH?" data-chat-prompt-kn="ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಮತ್ತು pH ಹೇಗೆ ಸುಧಾರಿಸುವುದು?" data-i18n="topicSoil">Soil Health</button>
+              <button type="button" class="chip" data-chat-prompt-en="Tell me about government agriculture schemes" data-chat-prompt-kn="ಸರ್ಕಾರಿ ಕೃಷಿ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಮಾಹಿತಿ ನೀಡಿ" data-i18n="topicSchemes">Govt Schemes</button>
+            </div>
+
+            <div id="chatMessages" class="chat-window"></div>
+
+            <form id="chatForm" class="chat-input-bar">
+              <button id="micBtn" type="button" class="btn btn-outline" title="Voice input">
+                🎤 <span id="micBtnLabel" data-i18n="voiceBtn">Speak</span>
+              </button>
+              <input id="chatInput" type="text" required maxlength="1000" data-i18n-placeholder="chatInputPlaceholder" placeholder="Type or speak your farming question..." />
+              <button type="submit" class="btn btn-primary" data-i18n="sendBtn">Send</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 5. MARKET PRICES SECTION -->
+        <section id="section-market" class="dashboard-section">
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3 data-i18n="marketTitle">Crop Market (Mandi) Prices</h3>
+                <p id="marketSourceNotice" class="muted"></p>
+              </div>
+              <span id="marketSourceBadge" class="pill-badge warning">Sample Data</span>
+            </div>
+
+            <form id="marketFilterForm" class="filter-bar">
+              <div class="form-group">
+                <label for="marketCropSelect" data-i18n="selectCropLabel">Select Crop</label>
+                <select id="marketCropSelect">
+                  <option value="" data-i18n="allCrops">All Crops</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="marketLocationSelect" data-i18n="selectLocationLabel">Select Market Location</label>
+                <select id="marketLocationSelect">
+                  <option value="" data-i18n="allLocations">All Locations</option>
+                </select>
+              </div>
+              <div class="filter-actions">
+                <button type="submit" class="btn btn-primary" data-i18n="filterBtn">Apply Filter</button>
+                <button id="resetMarketBtn" type="button" class="btn btn-outline" data-i18n="resetBtn">Reset</button>
+              </div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="colCrop">Crop</th>
+                    <th data-i18n="colVariety">Variety</th>
+                    <th data-i18n="colLocation">Market</th>
+                    <th data-i18n="colMin">Min Price</th>
+                    <th data-i18n="colModal">Modal Price</th>
+                    <th data-i18n="colMax">Max Price</th>
+                    <th data-i18n="colUnit">Unit</th>
+                    <th data-i18n="colDate">Updated</th>
+                  </tr>
+                </thead>
+                <tbody id="marketTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. GOVERNMENT SCHEMES SECTION -->
+        <section id="section-schemes" class="dashboard-section">
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3 data-i18n="schemesTitle">Government Agriculture Schemes</h3>
+                <p class="muted" data-i18n="schemesSubtitle">Explore central & state farmer welfare programs with official portals.</p>
+              </div>
+            </div>
+
+            <form id="schemesFilterForm" class="filter-bar">
+              <div class="form-group">
+                <label for="schemeSearchInput" data-i18n="searchSchemesLabel">Search Schemes</label>
+                <input id="schemeSearchInput" type="text" data-i18n-placeholder="searchSchemesPlaceholder" placeholder="e.g., PM-KISAN, insurance, loan..." />
+              </div>
+              <div class="form-group">
+                <label for="schemeCategorySelect" data-i18n="categoryLabel">Category</label>
+                <select id="schemeCategorySelect">
+                  <option value="" data-i18n="allCategories">All Categories</option>
+                </select>
+              </div>
+              <div class="filter-actions">
+                <button type="submit" class="btn btn-primary" data-i18n="searchBtn">Search</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="schemesGrid" class="schemes-grid"></div>
+        </section>
+
+        <!-- 7. WEATHER SECTION -->
+        <section id="section-weather" class="dashboard-section">
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3 data-i18n="weatherTitle">Weather Information</h3>
+                <p class="muted" data-i18n="weatherSubtitle">Checks live weather when OPENWEATHER_API_KEY is configured in .env.</p>
+              </div>
+            </div>
+
+            <form id="weatherForm" class="filter-bar">
+              <div class="form-group">
+                <label for="weatherCityInput" data-i18n="weatherCityLabel">City / District Name</label>
+                <input id="weatherCityInput" type="text" value="Bengaluru" required minlength="2" placeholder="e.g., Bengaluru, Mysuru, Hubballi" />
+              </div>
+              <div class="filter-actions">
+                <button type="submit" class="btn btn-primary" data-i18n="checkWeatherBtn">Check Weather</button>
+              </div>
+            </form>
+
+            <div id="weatherResultBox" class="weather-result-box"></div>
+          </div>
+        </section>
+
+        <!-- 8. MY PROFILE SECTION -->
+        <section id="section-profile" class="dashboard-section">
+          <!-- Logged Out View -->
+          <div id="authFormsContainer" class="auth-wrapper">
+            <div class="card">
+              <div class="auth-tabs">
+                <button id="showLoginTab" type="button" class="tab-btn active" data-i18n="loginTab">Farmer Login</button>
+                <button id="showRegisterTab" type="button" class="tab-btn" data-i18n="registerTab">New Farmer Registration</button>
+              </div>
+
+              <!-- Login Form -->
+              <form id="loginForm" class="stack-form">
+                <div class="form-group">
+                  <label for="loginPhone" data-i18n="phoneOrEmailLabel">Phone Number or Email</label>
+                  <input id="loginPhone" type="text" required placeholder="e.g., 9876543210" />
+                </div>
+                <div class="form-group">
+                  <label for="loginPassword" data-i18n="passwordLabel">Password</label>
+                  <input id="loginPassword" type="password" required placeholder="Enter password" />
+                </div>
+                <button type="submit" class="btn btn-primary" data-i18n="loginBtn">Login to KisanMitra</button>
+              </form>
+
+              <!-- Register Form -->
+              <form id="registerForm" class="form-grid hidden">
+                <div class="form-group">
+                  <label for="regName" data-i18n="fullNameLabel">Full Name</label>
+                  <input id="regName" type="text" required minlength="2" placeholder="e.g., Ramesh Gowda" />
+                </div>
+                <div class="form-group">
+                  <label for="regPhone" data-i18n="phoneLabel">Phone Number</label>
+                  <input id="regPhone" type="text" required minlength="8" placeholder="e.g., 9876543210" />
+                </div>
+                <div class="form-group">
+                  <label for="regEmail" data-i18n="emailOptionalLabel">Email (Optional)</label>
+                  <input id="regEmail" type="email" placeholder="farmer@example.com" />
+                </div>
+                <div class="form-group">
+                  <label for="regPassword" data-i18n="passwordMinLabel">Password (min 6 chars)</label>
+                  <input id="regPassword" type="password" required minlength="6" placeholder="Create password" />
+                </div>
+                <div class="form-group">
+                  <label for="regLocation" data-i18n="locationLabel">District / Village</label>
+                  <input id="regLocation" type="text" required minlength="2" placeholder="e.g., Mandya" />
+                </div>
+                <div class="form-group">
+                  <label for="regLang" data-i18n="prefLangLabel">Preferred Language</label>
+                  <select id="regLang">
+                    <option value="en">English</option>
+                    <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="regFarmSize" data-i18n="farmSizeLabel">Farm Size (Acres)</label>
+                  <input id="regFarmSize" type="number" step="0.1" min="0" value="2.5" />
+                </div>
+                <div class="form-group">
+                  <label for="regCrops" data-i18n="primaryCropsLabel">Primary Crops</label>
+                  <input id="regCrops" type="text" placeholder="e.g., Ragi, Paddy, Tomato" />
+                </div>
+                <div class="form-actions full-width">
+                  <button type="submit" class="btn btn-primary" data-i18n="registerBtn">Create Farmer Account</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Logged In Profile View -->
+          <div id="profileDetailsContainer" class="card hidden">
+            <div class="card-header wrap">
+              <div>
+                <h3 id="profileHeaderName">Farmer Profile</h3>
+                <p class="muted" id="profileHeaderPhone"></p>
+              </div>
+              <button id="logoutBtn" type="button" class="btn btn-danger" data-i18n="logoutBtn">Logout</button>
+            </div>
+
+            <form id="profileUpdateForm" class="form-grid">
+              <div class="form-group">
+                <label for="profName" data-i18n="fullNameLabel">Full Name</label>
+                <input id="profName" type="text" required minlength="2" />
+              </div>
+              <div class="form-group">
+                <label for="profEmail" data-i18n="emailOptionalLabel">Email (Optional)</label>
+                <input id="profEmail" type="email" />
+              </div>
+              <div class="form-group">
+                <label for="profLocation" data-i18n="locationLabel">District / Village</label>
+                <input id="profLocation" type="text" required minlength="2" />
+              </div>
+              <div class="form-group">
+                <label for="profLang" data-i18n="prefLangLabel">Preferred Language</label>
+                <select id="profLang">
+                  <option value="en">English</option>
+                  <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="profFarmSize" data-i18n="farmSizeLabel">Farm Size (Acres)</label>
+                <input id="profFarmSize" type="number" step="0.1" min="0" />
+              </div>
+              <div class="form-group">
+                <label for="profCrops" data-i18n="primaryCropsLabel">Primary Crops</label>
+                <input id="profCrops" type="text" />
+              </div>
+              <div class="form-actions full-width">
+                <button type="submit" class="btn btn-primary" data-i18n="saveProfileBtn">Save Profile Changes</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
