@@ -4,7 +4,7 @@ KisanMitra is a beginner-friendly, multilingual (**English & Kannada**), voice-e
 
 It runs completely locally with **Python FastAPI**, **SQLite**, a trained **scikit-learn** crop recommendation model, and an integrated **HTML/CSS/JavaScript** dashboard served directly by FastAPI—no paid API keys or separate frontend server required.
 
----
+
 
 ## ✨ Key Features
 
@@ -33,7 +33,7 @@ It runs completely locally with **Python FastAPI**, **SQLite**, a trained **scik
 
 ## 📁 Project Structure
 
-```text
+
 KishanMitra/
 ├── backend/
 │   ├── __init__.py
